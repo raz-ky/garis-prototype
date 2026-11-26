@@ -1525,7 +1525,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
 /* --- Fallback logo 2D (bila WebGL mati): posisikan di zona logo hero,
    jangan sampai menimpa label pesan antar di mobile --- */
 @media (max-width:860px){
-  #cupFallback{ align-items:flex-start; padding-top:36svh; }
+  #cupFallback{ align-items:flex-start; padding-top:40svh; }
   #cupFallback img{ width:min(58vmin, 320px); }
 }
 /* --- Teks hero: GARIS putih, COFFE oranye --- */
@@ -1611,6 +1611,84 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
   }
   #menuCatGrid .badge, #menuCatGrid .best-badge{ left:8px; }
   #menuCatGrid .tag-andalan{ right:8px; }
+}
+
+/* ===== Perbaikan: kepala & tab bar panel admin mobile, denah mobile ===== */
+/* --- Kepala panel admin: judul di atas, tombol satu baris rapi di bawahnya --- */
+.ap-actions{ display:flex; gap:8px; align-items:center; }
+@media (max-width:860px){
+  .ap-head{ flex-direction:column; align-items:stretch; gap:10px; padding:14px 16px; }
+  .ap-head .ap-title{ flex:none; }
+  .ap-actions{ width:100%; }
+  .ap-actions .ap-bell{ flex:1 1 0; justify-content:center; padding:0 8px; white-space:nowrap; }
+  .ap-actions .ap-close{ flex:1 1 0; }
+}
+/* --- Tab bar admin: di HP hanya tab utama; Cerita/Event/Kritik/Karir masuk lembar "Lainnya" --- */
+.ap-sheet-bd{
+  position:absolute; inset:0; z-index:28; background:rgba(10,7,4,.5);
+  opacity:0; pointer-events:none; transition:opacity .3s ease;
+}
+.ap-sheet-bd.show{ opacity:1; pointer-events:auto; }
+.ap-sheet{
+  position:absolute; left:0; right:0; bottom:0; z-index:29;
+  background:var(--paper); color:var(--ink);
+  border-radius:22px 22px 0 0; border-top:1px solid var(--line);
+  box-shadow:0 -18px 44px rgba(20,10,2,.3);
+  padding:10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  transform:translateY(105%); visibility:hidden;
+  transition:transform .4s var(--pill-ease), visibility 0s linear .4s;
+}
+.ap-sheet.open{ transform:translateY(0); visibility:visible; transition:transform .4s var(--pill-ease); }
+.ap-sheet .grip{ width:44px; height:5px; border-radius:99px; background:var(--line); margin:4px auto 10px; }
+.ap-sheet h4{ margin:0 4px 8px; font-size:16.5px; font-weight:800; letter-spacing:-.3px; }
+.ap-sheet button{
+  display:flex; align-items:center; gap:12px; width:100%;
+  padding:12px 10px; min-height:52px; border:0; border-bottom:1px solid var(--line);
+  background:none; color:var(--ink); font-size:15px; font-weight:700; cursor:pointer;
+  font-family:inherit; text-align:left;
+}
+.ap-sheet button:last-child{ border-bottom:0; }
+.ap-sheet button svg{ width:21px; height:21px; flex:none; color:var(--accent-deep); }
+@media (prefers-color-scheme: dark){ .ap-sheet button svg{ color:var(--accent); } }
+.ap-sheet button .arr{ margin-left:auto; color:var(--accent); font-size:20px; font-weight:800; flex:none; }
+.ap-sheet button.active{ background:var(--accent-soft); }
+.ap-sheet .sbdg{
+  background:var(--red); color:#fff; border-radius:999px; font-size:10.5px; font-weight:800;
+  min-width:19px; height:19px; display:inline-flex; align-items:center; justify-content:center; padding:0 5px;
+}
+.ap-sheet .sbdg[hidden]{ display:none; }
+@media (max-width:860px){
+  #apTabs button[data-atab="cerita"], #apTabs button[data-atab="event"],
+  #apTabs button[data-atab="kritik"], #apTabs button[data-atab="karir"]{ display:none; }
+}
+@media (min-width:861px){
+  #apTabs button[data-apmore]{ display:none; }
+  .ap-sheet, .ap-sheet-bd{ display:none !important; }
+}
+@media (prefers-reduced-motion: reduce){ .ap-sheet{ transition:none; } .ap-sheet-bd{ transition:none; } }
+
+/* --- Hero mobile: teks, logo 3D, label & tombol jadi satu kelompok rapat ---
+   (cupzone tidak lagi meregang flex:1 yang menyebar isi hero ke ujung atas-bawah) */
+@media (max-width:860px){
+  .hero{ justify-content:center; padding-top:20px; }
+  .hero .cupzone{ flex:0 0 auto; height:170px; min-height:0; }
+}
+
+/* --- Denah mobile: foto selebar sisi, teks di bawah foto, tanpa ruang kosong di atas --- */
+@media (max-width:860px){
+  .denah-side{ justify-content:flex-start; padding:20px 14px 22px; gap:11px; }
+  .denah-side .d-stage{ width:100%; }
+  .denah-side .d-stage[data-stage="2"], .denah-side .d-stage[data-stage="3"]{ padding:0 8px; }
+  /* Teks digeser menjauhi jahitan tengah supaya tidak tertimpa medali logo */
+  .denah-side.side-left .d-stage[data-stage="2"], .denah-side.side-left .d-stage[data-stage="3"]{ padding-right:30px; }
+  .denah-side.side-right .d-stage[data-stage="2"], .denah-side.side-right .d-stage[data-stage="3"]{ padding-left:30px; }
+  .denah-medal{ width:46px; height:46px; }
+  .denah-medal .medal-core{ inset:5px; }
+  .denah-card{ display:block; width:100%; }
+  .denah-card img{ width:100%; height:auto; }
+  .denah-name{ font-size:22px; }
+  .denah-addr{ font-size:12.5px; }
+  .denah-hours{ font-size:12.5px; }
 }
 
     </style>
@@ -2571,9 +2649,11 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
     <div class="admin-panel" id="adminPanel" hidden>
       <div class="ap-head">
         <div class="ap-title">Admin Garis<span class="ap-role-chip" id="apRoleChip">Owner</span><small id="apRoleLabel">Semua data · Pontianak &amp; Singkawang</small></div>
-        <button class="ap-bell" type="button" id="apBell">Notifikasi <span class="bdg" id="apBadge">0</span></button>
-        <button class="ap-bell" type="button" id="apSwitchRole">Ganti Peran</button>
-        <button class="ap-close" type="button" id="apClose">Keluar</button>
+        <div class="ap-actions">
+          <button class="ap-bell" type="button" id="apBell">Notifikasi <span class="bdg" id="apBadge">0</span></button>
+          <button class="ap-bell" type="button" id="apSwitchRole">Ganti Peran</button>
+          <button class="ap-close" type="button" id="apClose">Keluar</button>
+        </div>
       </div>
       <div class="ap-pop" id="adminPop" role="status"></div>
       <div class="ap-body"><div class="ap-inner" id="adminBody"></div></div>
@@ -2586,7 +2666,17 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
         <button data-atab="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v4M16 2v4M3 9h18"/><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 15h3"/></svg>Event</button>
         <button data-atab="kritik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Kritik<span class="bdg" data-bdg="kritik" hidden>0</span></button>
         <button data-atab="karir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7M3 12.5h18"/></svg>Karir</button>
+        <button type="button" data-apmore id="apMoreBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>Lainnya<span class="bdg" id="apMoreBdg" hidden>0</span></button>
       </nav>
+      <div class="ap-sheet-bd" id="apSheetBd"></div>
+      <div class="ap-sheet" id="apSheet" aria-label="Tab admin lainnya">
+        <div class="grip" aria-hidden="true"></div>
+        <h4>Tab lainnya</h4>
+        <button type="button" data-sheet-tab="cerita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Cerita</span><span class="arr" aria-hidden="true">›</span></button>
+        <button type="button" data-sheet-tab="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v4M16 2v4M3 9h18"/><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 15h3"/></svg><span>Event</span><span class="arr" aria-hidden="true">›</span></button>
+        <button type="button" data-sheet-tab="kritik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg><span>Kritik &amp; Saran</span><span class="sbdg" data-sbdg="kritik" hidden>0</span><span class="arr" aria-hidden="true">›</span></button>
+        <button type="button" data-sheet-tab="karir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7M3 12.5h18"/></svg><span>Karir</span><span class="arr" aria-hidden="true">›</span></button>
+      </div>
     </div>
 
     <div class="toast" id="toast" role="status"></div>
@@ -3760,7 +3850,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
           [plaqueSide, plaqueSide, plaqueSide, plaqueSide, plaqueFace, plaqueBack]
         );
         logoGroup.add(plaque);
-        logoGroup.position.y = window.innerWidth < 861 ? -1.05 : -1.45;
+        logoGroup.position.y = window.innerWidth < 861 ? -0.16 : -1.08;
         scene.add(logoGroup);
 
         function shadowTexture() {
@@ -3793,7 +3883,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
           bean.scale.set(1, 0.62, 0.78);
           var ang = rnd() * Math.PI * 2;
           var rad = 2.3 + rnd() * 1.5;
-          bean.position.set(Math.cos(ang) * rad, (rnd() - 0.5) * 2.0 - 1.05, -0.6 - rnd() * 1.6);
+          bean.position.set(Math.cos(ang) * rad, (rnd() - 0.5) * 2.0 - 0.55, -0.6 - rnd() * 1.6);
           bean.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
           bean.userData = {
             baseY: bean.position.y,
@@ -3821,7 +3911,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
             var mobile = window.innerWidth < 861;
 
             var targetX = mobile ? 0 : lerp(0, -2.6, p);
-            var baseY = mobile ? -1.05 : -1.45;
+            var baseY = mobile ? -0.16 : -1.08;
             var chapterY = mobile ? 0.7 : 0.0;
             var targetY = lerp(baseY, chapterY, p);
             var targetS = mobile ? lerp(0.68, 0.46, p) : lerp(0.8, 0.58, p);
@@ -4202,6 +4292,12 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
     setBdg("resv", newResv());
     setBdg("cerita", 0);
     setBdg("kritik", newKritik());
+    /* Lencana yang sama tampil juga di lembar "Lainnya" (HP) dan sebagai
+       lencana gabungan pada tombol Lainnya di tab bar */
+    var sk = document.querySelector('[data-sbdg="kritik"]');
+    if (sk) { sk.hidden = !newKritik(); sk.textContent = String(newKritik()); }
+    var mb = $("#apMoreBdg");
+    if (mb) { mb.hidden = !newKritik(); mb.textContent = String(newKritik()); }
   }
 
   /* ---------------- Status outlet -> badge pelanggan ---------------- */
@@ -4478,9 +4574,15 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
     if (kritikBtn) kritikBtn.style.display = apRole === "owner" ? "" : "none";
     var karirBtn = document.querySelector('#apTabs button[data-atab="karir"]');
     if (karirBtn) karirBtn.style.display = apRole === "owner" ? "" : "none";
+    /* Item Kritik & Karir di lembar "Lainnya" (HP) juga khusus Owner */
+    var kritikSheet = document.querySelector('#apSheet button[data-sheet-tab="kritik"]');
+    if (kritikSheet) kritikSheet.style.display = apRole === "owner" ? "" : "none";
+    var karirSheet = document.querySelector('#apSheet button[data-sheet-tab="karir"]');
+    if (karirSheet) karirSheet.style.display = apRole === "owner" ? "" : "none";
     if (roleOutlet()) { apOutlet = roleOutlet(); apMenuOutlet = roleOutlet(); }
     if ((apTab === "kritik" || apTab === "karir") && apRole !== "owner") apTab = "dash";
     $$("#apTabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-atab") === apTab); });
+    if (typeof syncMoreActive === "function") syncMoreActive();
     updateBadges();
   }
   function openPanel() {
@@ -4491,6 +4593,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
     beep();
   }
   function closePanel() {
+    if (typeof closeApSheet === "function") closeApSheet();
     $("#adminPanel").hidden = true;
     document.body.style.overflow = "";
   }
@@ -4503,20 +4606,54 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
   var apTab = "dash";
   var apOutlet = "Pontianak";
   var apMenuOutlet = "Pontianak";
+  var apMenuCat = ""; /* Kategori terpilih di tab Menu admin — daftar tidak lagi 80 item sekaligus */
   var memberQuery = "";
   var memberPage = 0;
   var memberDelArm = "";
   var eventEdit = null; /* { outlet, title } event yang sedang diedit, atau null */
+  /* Tab yang di HP masuk lembar "Lainnya" (tab bar hanya menampung tab utama) */
+  var AP_MORE_TABS = ["cerita", "event", "kritik", "karir"];
+  function syncMoreActive() {
+    var mb = $("#apMoreBtn");
+    if (mb) mb.classList.toggle("active", AP_MORE_TABS.indexOf(apTab) >= 0);
+    $$("#apSheet [data-sheet-tab]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-sheet-tab") === apTab); });
+  }
+  function openApSheet() {
+    var s = $("#apSheet"), bd = $("#apSheetBd"), mb = $("#apMoreBtn");
+    if (s) s.classList.add("open");
+    if (bd) bd.classList.add("show");
+    if (mb) mb.setAttribute("aria-expanded", "true");
+  }
+  function closeApSheet() {
+    var s = $("#apSheet"), bd = $("#apSheetBd"), mb = $("#apMoreBtn");
+    if (s) s.classList.remove("open");
+    if (bd) bd.classList.remove("show");
+    if (mb) mb.setAttribute("aria-expanded", "false");
+  }
   function switchTab(t) {
+    if (!t) return;
     if ((t === "kritik" || t === "karir") && apRole !== "owner") t = "dash"; /* Kritik & Karir khusus Owner */
     apTab = t;
     $$("#apTabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-atab") === t); });
+    syncMoreActive();
+    closeApSheet();
     renderAdmin();
     var body = $(".ap-body"); if (body) body.scrollTop = 0;
   }
   $$("#apTabs button").forEach(function (b) {
+    if (b.hasAttribute("data-apmore")) return;
     b.addEventListener("click", function () { switchTab(b.getAttribute("data-atab")); });
   });
+  var apMoreBtnEl = $("#apMoreBtn");
+  if (apMoreBtnEl) apMoreBtnEl.addEventListener("click", function () {
+    var s = $("#apSheet");
+    if (s && s.classList.contains("open")) closeApSheet(); else openApSheet();
+  });
+  $$("#apSheet [data-sheet-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { switchTab(b.getAttribute("data-sheet-tab")); });
+  });
+  var apSheetBdEl = $("#apSheetBd");
+  if (apSheetBdEl) apSheetBdEl.addEventListener("click", closeApSheet);
   function outletSwitch(current, act) {
     return '<div class="ap-switch" role="group">' +
       ["Pontianak", "Singkawang"].map(function (o) {
@@ -4599,8 +4736,28 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
       }
     }
     if (apTab === "menu") {
-      h += '<h3 class="ap-h">Menu Bersama — Pontianak &amp; Singkawang</h3><p class="ap-sub">Satu menu yang sama untuk kedua outlet. Atur Best Seller, edit nama / harga / kategori / foto, tambah atau hapus item — perubahan langsung tampil di katalog pelanggan kedua outlet.</p>';
-      DB.menus[apMenuOutlet].forEach(function (m) {
+      h += '<h3 class="ap-h">Menu Bersama — Pontianak &amp; Singkawang</h3><p class="ap-sub">Satu menu yang sama untuk kedua outlet. Tambah menu lewat formulir di bawah, lalu pilih kategori untuk mengedit isinya — Atur Best Seller, edit nama / harga / kategori / foto, atau hapus item; perubahan langsung tampil di katalog pelanggan kedua outlet.</p>';
+      var addCatOpts = catsOf(apMenuOutlet).map(function (c) { return "<option>" + c + "</option>"; }).join("");
+      h += '<form class="ap-form" id="apMenuAdd"><h4>Tambah menu — berlaku di kedua outlet</h4><div class="ap-grid">' +
+        '<div class="ap-field"><label>Nama menu</label><input id="amNama" type="text" required placeholder="cth. Kopi Susu Garis" /></div>' +
+        '<div class="ap-field"><label>Harga (Rp)</label><input id="amHarga" type="number" min="0" step="500" required placeholder="25000" /></div>' +
+        '<div class="ap-field"><label>Kategori</label><select id="amKat">' + addCatOpts + '</select></div>' +
+        '<div class="ap-field"><label>Foto menu — unggah dari perangkat</label><input id="amFoto" type="file" accept="image/*" /><img id="amFotoPrev" class="ap-event-prev" alt="Pratinjau foto menu baru" hidden /></div>' +
+        '<div class="ap-field"><label>Status awal</label><select id="amAvail"><option value="1">Tersedia</option><option value="0">Habis</option></select></div>' +
+        '<div class="ap-field"><label>Best Seller</label><select id="amBest"><option value="0">Bukan</option><option value="1">Ya — tandai Best Seller</option></select></div></div>' +
+        '<div class="ap-row"><button class="ap-btn accent" type="submit">Tambah ke Katalog</button></div></form>';
+      /* Daftar dibagi per kategori: hanya item kategori terpilih yang tampil */
+      var allMenus = DB.menus[apMenuOutlet];
+      var menuCats = catsOf(apMenuOutlet);
+      if (menuCats.indexOf(apMenuCat) < 0) apMenuCat = menuCats[0] || "";
+      h += '<div class="cat-chips" role="group" aria-label="Pilih kategori menu">' + menuCats.map(function (c) {
+        var n = allMenus.filter(function (m) { return m.cat === c; }).length;
+        return '<button type="button" class="cat-chip' + (c === apMenuCat ? " active" : "") + '" data-act="menu-cat" data-cat="' + esc(c) + '">' + esc(c) + " <small>" + n + " menu</small></button>";
+      }).join("") + "</div>";
+      var catItems = allMenus.filter(function (m) { return m.cat === apMenuCat; });
+      h += '<h3 class="ap-h" style="font-size:18px; margin-top:20px">' + esc(apMenuCat) + '</h3><p class="ap-sub">Menampilkan ' + catItems.length + ' dari ' + allMenus.length + ' menu — ketuk chip kategori lain untuk mengedit kategori berikutnya.</p>';
+      if (!catItems.length) h += '<p class="ap-empty">Belum ada menu di kategori ini.</p>';
+      catItems.forEach(function (m) {
         var catOpts = catsOf(apMenuOutlet).map(function (c) { return '<option' + (m.cat === c ? " selected" : "") + ">" + c + "</option>"; }).join("");
         h += '<div class="ap-card"><div class="ap-menu-row"><img class="ap-menu-thumb" src="' + esc(m.img || "assets/menu-generic.webp") + '" alt="" /><span class="nm"><b>' + esc(m.name) + '</b><span>' + esc(m.cat) + " · " + rp(m.price) + "</span></span>" +
           '<span class="mini-badge ' + (m.avail ? "tersedia" : "habis") + '"><span class="dot ' + (m.avail ? "green" : "red") + '"></span> ' + (m.avail ? "Tersedia" : "Habis") + "</span>" +
@@ -4614,15 +4771,6 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
           '<div class="ap-row ap-photo-row"><span class="ap-photo-label">Foto menu — unggah foto baru dari perangkat (opsional, kosongkan bila tidak diganti)</span><input type="file" id="mf-' + m.id + '" accept="image/*" aria-label="Unggah foto menu" /><img class="ap-menu-thumb ap-menu-prev" id="mfp-' + m.id + '" src="' + esc(m.img || "assets/menu-generic.webp") + '" alt="Pratinjau foto saat ini" /></div>' +
           '<div class="ap-row"><button class="ap-btn accent" type="button" data-act="menu-save" data-id="' + m.id + '">Simpan</button></div></div>';
       });
-      var addCatOpts = catsOf(apMenuOutlet).map(function (c) { return "<option>" + c + "</option>"; }).join("");
-      h += '<form class="ap-form" id="apMenuAdd"><h4>Tambah menu — berlaku di kedua outlet</h4><div class="ap-grid">' +
-        '<div class="ap-field"><label>Nama menu</label><input id="amNama" type="text" required placeholder="cth. Kopi Susu Garis" /></div>' +
-        '<div class="ap-field"><label>Harga (Rp)</label><input id="amHarga" type="number" min="0" step="500" required placeholder="25000" /></div>' +
-        '<div class="ap-field"><label>Kategori</label><select id="amKat">' + addCatOpts + '</select></div>' +
-        '<div class="ap-field"><label>Foto menu — unggah dari perangkat</label><input id="amFoto" type="file" accept="image/*" /><img id="amFotoPrev" class="ap-event-prev" alt="Pratinjau foto menu baru" hidden /></div>' +
-        '<div class="ap-field"><label>Status awal</label><select id="amAvail"><option value="1">Tersedia</option><option value="0">Habis</option></select></div>' +
-        '<div class="ap-field"><label>Best Seller</label><select id="amBest"><option value="0">Bukan</option><option value="1">Ya — tandai Best Seller</option></select></div></div>' +
-        '<div class="ap-row"><button class="ap-btn accent" type="submit">Tambah ke Katalog</button></div></form>';
     }
     if (apTab === "member") {
       h += '<h3 class="ap-h">Member &amp; Stempel</h3><p class="ap-sub">Satu nomor HP, satu kartu — berlaku lintas Pontianak &amp; Singkawang. Tambah member baru, edit datanya, atau hapus member. Tambah stempel satu klik; klaim reward harus dikonfirmasi admin sebelum kartu direset.</p>';
@@ -4784,6 +4932,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
       var file = fotoInp && fotoInp.files && fotoInp.files[0];
       function done() {
         DB.menus[apMenuOutlet].push(item);
+        apMenuCat = item.cat; /* langsung tampilkan kategori menu barunya di panel */
         menuCat = item.cat; renderMenuCatalogue();
         panelPop("Menu <b>" + esc(item.name) + "</b> ditambahkan ke katalog bersama Pontianak &amp; Singkawang.");
         renderAdmin();
@@ -4972,6 +5121,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
     if (act === "goto") { apOutlet = outlet; switchTab(btn.getAttribute("data-tab")); return; }
     if (act === "resv-outlet") { apOutlet = outlet; renderAdmin(); return; }
     if (act === "menu-outlet") { apMenuOutlet = outlet; renderAdmin(); return; }
+    if (act === "menu-cat") { apMenuCat = btn.getAttribute("data-cat"); renderAdmin(); return; }
     if (act === "toggle-outlet") {
       DB.outletStatus[outlet] = DB.outletStatus[outlet] === "Santai" ? "Ramai" : "Santai";
       refreshOutletBadges();
@@ -5018,6 +5168,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
         if (nm && nm.value.trim()) item.name = nm.value.trim();
         if (pr) item.price = parseInt(pr.value, 10) || 0;
         if (ct) item.cat = ct.value;
+        apMenuCat = item.cat; /* panel mengikuti kategori item yang baru disimpan */
         var mfile = ft && ft.files && ft.files[0];
         if (mfile) {
           var mrd = new FileReader();
