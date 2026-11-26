@@ -1521,6 +1521,98 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
   .job-card:hover{ transform:none; }
 }
 
+/* ===== Perbaikan layout dari uji perangkat (mobile + event desktop) ===== */
+/* --- Fallback logo 2D (bila WebGL mati): posisikan di zona logo hero,
+   jangan sampai menimpa label pesan antar di mobile --- */
+@media (max-width:860px){
+  #cupFallback{ align-items:flex-start; padding-top:36svh; }
+  #cupFallback img{ width:min(58vmin, 320px); }
+}
+/* --- Teks hero: GARIS putih, COFFE oranye --- */
+.hero h1 .h-garis{ color:#fff; }
+.hero h1 .h-coffe{ color:var(--accent); }
+@media (prefers-color-scheme: light){
+  /* Mode terang: halo gelap lembut supaya tulisan putih tetap terbaca */
+  .hero h1 .h-garis{ text-shadow:0 1px 3px rgba(20,18,16,.5), 0 0 24px rgba(20,18,16,.26); }
+}
+
+/* --- Kartu event: grid anti-luber di SEMUA lebar ---
+   Baris 1: foto | tanggal | judul+deskripsi. Baris 2: tombol di bawah info,
+   selalu di dalam kartu — teks tidak lagi terjepit tombol (mobile) dan
+   tombol tidak lagi meluber keluar kartu (desktop kolom ganda). */
+.event-col{ min-width:0; }
+.event-row{
+  display:grid;
+  grid-template-columns:88px 64px minmax(0,1fr);
+  grid-template-areas:"photo date info" "photo date act";
+  column-gap:15px; row-gap:10px; align-items:center;
+}
+.event-photo{ grid-area:photo; align-self:center; }
+.event-date{ grid-area:date; align-self:center; width:auto; }
+.event-info{ grid-area:info; min-width:0; flex:none; }
+.event-info h3, .event-info p{ overflow-wrap:break-word; }
+.event-row .btn{ grid-area:act; justify-self:start; }
+@media (max-width:640px){
+  .event-row{
+    grid-template-columns:64px minmax(0,1fr);
+    grid-template-areas:"photo photo" "date info" "act act";
+    column-gap:13px; row-gap:10px; padding:16px;
+  }
+  .event-photo{ width:100%; height:150px; }
+  .event-date{ align-self:start; }
+  .event-row .btn{ justify-self:stretch; width:100%; }
+}
+
+/* --- Denah mobile: dua sisi KANAN-KIRI seperti desktop (bukan bertumpuk) --- */
+@media (max-width:860px){
+  .denah-split{ flex-direction:row; }
+  .denah-side{ padding:14px 12px 16px; gap:7px; }
+  .denah-card img{ height:clamp(92px, 16svh, 150px); }
+  .denah-name{ font-size:20px; letter-spacing:-.6px; }
+  .denah-addr{ font-size:11.5px; line-height:1.45; margin-top:3px; }
+  .denah-hours{ font-size:11.5px; line-height:1.5; }
+  .denah-side .status-pill{ margin-top:6px; font-size:11px; padding:5px 10px; border-width:1.5px; }
+  .denah-side .klik{ margin-top:7px; font-size:10.5px; letter-spacing:.1em; padding:4px; }
+  /* Pembagi kembali vertikal di tengah, medali kecil mengunci di atasnya */
+  .denah-divider{ top:0; bottom:0; left:50%; right:auto; width:0; height:auto; }
+  .denah-divider::before{ top:0; bottom:0; left:-1px; right:auto; width:2px; height:auto; }
+  .denah-medal{ width:58px; height:58px; }
+  .denah-medal .medal-core{ inset:7px; }
+  .denah-top h2{ font-size:22px; }
+}
+
+/* --- Footer mobile: Pontianak & Singkawang sejajar 2 kolom kanan-kiri --- */
+@media (max-width:560px){
+  .foot-grid{ grid-template-columns:1fr 1fr; gap:26px 20px; }
+  .foot-grid > div:first-child{ grid-column:1 / -1; }
+  .foot-grid > div:last-child{ grid-column:1 / -1; }
+  footer li, footer a{ font-size:13.5px; }
+}
+
+/* --- Menu mobile: kategori jadi rel chip satu baris yang bisa digeser --- */
+@media (max-width:860px){
+  .cat-chips{
+    flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
+    padding:4px 2px 10px; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .cat-chips::-webkit-scrollbar{ display:none; }
+  .cat-chip{ flex:none; }
+}
+
+/* --- Menu mobile: kartu isi menu 2 kolom kanan-kiri --- */
+@media (max-width:640px){
+  #menuCatGrid{ grid-template-columns:1fr 1fr; gap:12px; }
+  #menuCatGrid .menu-body{ padding:12px 12px 14px; }
+  #menuCatGrid .menu-body h3{ font-size:15px; }
+  #menuCatGrid .menu-body p{ font-size:12.5px; line-height:1.5; }
+  #menuCatGrid .price{ font-size:15px; }
+  #menuCatGrid .badge, #menuCatGrid .best-badge, #menuCatGrid .tag-andalan{
+    font-size:10.5px; padding:5px 9px; top:8px;
+  }
+  #menuCatGrid .badge, #menuCatGrid .best-badge{ left:8px; }
+  #menuCatGrid .tag-andalan{ right:8px; }
+}
+
     </style>
   </head>
   <body data-page="beranda">
@@ -1607,8 +1699,8 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
             <div class="hero-deco" id="heroDeco" aria-hidden="true"><i></i><i></i><i></i></div>
             <section class="hero">
               <div id="heroMain">
-                <h1>Ngopi yang <em>Pas</em>,<br />di Pontianak &amp;<br />Singkawang</h1>
-                <p class="sub">Satu tempat untuk kopi serius dan cerita santai — di Pontianak dan Singkawang. Gulir ke bawah, logonya ikut menemani.</p>
+                <h1><span class="h-garis">GARIS</span><br /><span class="h-coffe">COFFE</span></h1>
+                <p class="sub">Ngopi yang Pas, di Pontianak &amp; Singkawang</p>
               </div>
               <div class="cupzone" aria-hidden="true"></div>
               <div id="heroFoot">
@@ -3157,13 +3249,11 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
             denahSides.forEach(function (sd) {
               var dir = sd.classList.contains("side-left") ? -1 : 1;
               var off = (1 - e1) * 58;
-              sd.style.transform = mobD
-                ? "translateY(" + (dir * off).toFixed(1) + "%)"
-                : "translateX(" + (dir * off).toFixed(1) + "%)";
+              /* Mobile kini juga kanan-kiri seperti desktop: sisi masuk dari
+                 kiri/kanan dan pembagi vertikal meregang dari atas ke bawah */
+              sd.style.transform = "translateX(" + (dir * off).toFixed(1) + "%)";
             });
-            if (denahDivider) denahDivider.style.transform = mobD
-              ? "scaleX(" + e1.toFixed(3) + ")"
-              : "scaleY(" + e1.toFixed(3) + ")";
+            if (denahDivider) denahDivider.style.transform = "scaleY(" + e1.toFixed(3) + ")";
             if (denahMedal) denahMedal.style.transform = "translate(-50%,-50%) scale(" + (0.55 + 0.45 * e1).toFixed(3) + ")";
             /* Cincin medali: lengkungan oren menutupi rel putus-putus seiring progres */
             if (medalProg) medalProg.style.strokeDashoffset = (307.9 * (1 - clamp01((dp - 0.08) / 0.72))).toFixed(1);
@@ -3178,7 +3268,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
             document.querySelectorAll(".denah-3d").forEach(function (w) {
               var side = w.closest ? w.closest(".denah-side") : null;
               var dir = side && side.classList.contains("side-left") ? -1 : 1;
-              var amt = mobD ? 0.45 : 1;
+              var amt = mobD ? 0.6 : 1;
               var ry = dir * (1 - e1) * -15 * amt + Math.sin(dp * Math.PI) * dir * 4 * amt;
               var rx = (1 - e1) * 9 * amt + 2;
               var py = (dp - 0.5) * -14;
@@ -3670,7 +3760,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
           [plaqueSide, plaqueSide, plaqueSide, plaqueSide, plaqueFace, plaqueBack]
         );
         logoGroup.add(plaque);
-        logoGroup.position.y = window.innerWidth < 861 ? -1.6 : -1.45;
+        logoGroup.position.y = window.innerWidth < 861 ? -1.05 : -1.45;
         scene.add(logoGroup);
 
         function shadowTexture() {
@@ -3731,7 +3821,7 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
             var mobile = window.innerWidth < 861;
 
             var targetX = mobile ? 0 : lerp(0, -2.6, p);
-            var baseY = mobile ? -1.6 : -1.45;
+            var baseY = mobile ? -1.05 : -1.45;
             var chapterY = mobile ? 0.7 : 0.0;
             var targetY = lerp(baseY, chapterY, p);
             var targetS = mobile ? lerp(0.68, 0.46, p) : lerp(0.8, 0.58, p);
