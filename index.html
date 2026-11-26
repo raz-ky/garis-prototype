@@ -227,8 +227,8 @@
       }
       .st-dots i.on{ width:26px; background:var(--accent); }
       /* ---------- Beranda: Denah split-screen ter-pin ---------- */
-      .denah-pin{ height:235vh; position:relative; }
-      @media (max-width:860px){ .denah-pin{ height:215vh; } }
+      .denah-pin{ height:205vh; position:relative; }
+      @media (max-width:860px){ .denah-pin{ height:160vh; } }
       .denah-sticky{
         position:sticky; top:0; height:100svh; overflow:hidden;
         display:flex; flex-direction:column; background:var(--dark);
@@ -263,7 +263,7 @@
         line-height:0;
       }
       .side-right .denah-card{ box-shadow:0 30px 60px rgba(43,24,4,.30), 0 0 0 1px rgba(20,18,16,.14); }
-      .denah-card img{ display:block; height:clamp(190px, 37svh, 440px); width:auto; max-width:100%; }
+      .denah-card img{ display:block; height:clamp(210px, 42svh, 480px); width:auto; max-width:100%; }
       .denah-glow{
         position:absolute; inset:0; pointer-events:none; opacity:var(--glow, 0);
         background:radial-gradient(62% 46% at 50% 56%, rgba(255,110,20,.42), rgba(199,81,0,.12) 55%, transparent 75%);
@@ -1051,7 +1051,7 @@ img, iframe, video{ max-width:100%; }
   /* Pin lebih pendek di HP: animasi scrub tetap jalan, scroll tidak terasa kosong */
   .hero-pin{ height:212vh; }
   .st-pin{ height:392vh; }
-  .denah-pin{ height:208vh; }
+  .denah-pin{ height:160vh; }
   .klik{ min-height:44px; }
   .gmap-switch{ display:flex; width:100%; }
   .gmap-btn{ flex:1; padding:0 10px; }
@@ -1674,9 +1674,10 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
   .hero .cupzone{ flex:0 0 auto; height:170px; min-height:0; }
 }
 
-/* --- Denah mobile: foto selebar sisi, teks di bawah foto, tanpa ruang kosong di atas --- */
+/* --- Denah mobile: foto selebar sisi, teks di bawah foto, konten terpusat
+   vertikal mengisi sisi (tanpa celah kosong di bawah) --- */
 @media (max-width:860px){
-  .denah-side{ justify-content:flex-start; padding:20px 14px 22px; gap:11px; }
+  .denah-side{ justify-content:center; padding:20px 14px 22px; gap:13px; }
   .denah-side .d-stage{ width:100%; }
   .denah-side .d-stage[data-stage="2"], .denah-side .d-stage[data-stage="3"]{ padding:0 8px; }
   /* Teks digeser menjauhi jahitan tengah supaya tidak tertimpa medali logo */
@@ -1996,8 +1997,6 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
                   <span class="denah-addr">Melayu, Singkawang Barat, Singkawang 79111</span>
                 </span>
                 <span class="d-stage" data-stage="3">
-                  <!-- <span class="denah-hours">Setiap hari · Buka 24 jam<br /></span> -->
-                  <!-- <span class="status-pill ramai"><span class="dot red"></span> Lagi Ramai</span> -->
                   <button type="button" class="klik" data-denah="singkawang">Klik untuk Lihat <span aria-hidden="true">›</span></button>
                 </span>
               </div>
@@ -2014,8 +2013,6 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
                   <span class="denah-addr">Jl. D.I. Panjaitan No. B5, Pontianak 78116</span>
                 </span>
                 <span class="d-stage" data-stage="3">
-                  <!-- <span class="denah-hours">Senin–Kamis 08.00–00.00 · Jumat–Sabtu 08.00–03.00<br />Minggu 09.00–00.00</span> -->
-                  <!-- <span class="status-pill santai"><span class="dot green"></span> Lagi Santai</span> -->
                   <button type="button" class="klik" data-denah="pontianak">Klik untuk Lihat <span aria-hidden="true">›</span></button>
                 </span>
               </div>
