@@ -1692,6 +1692,49 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
   .denah-hours{ font-size:12.5px; }
 }
 
+/* ===== Grid hero fleksibel untuk SEMUA ukuran HP (layar pendek s/d tinggi) =====
+   Dulu posisi plakat logo dihitung dari offset tetap (koordinat dunia 3D dan
+   cupzone 170px), jadi di HP layar tinggi (mis. 430x932) logo bergeser
+   menimpa label "Pesan antar?" dan menyisakan celah kosong besar di bawah
+   tombol. Sekarang .hero adalah kolom flex di dalam sticky 100svh: teks,
+   zona logo, label, tombol, dan petunjuk gulir membagi tinggi layar secara
+   proporsional (space-evenly + satuan svh/clamp), dan plakat logo (3D maupun
+   fallback 2D) diposisikan JS tepat di tengah .cupzone pada ukuran apa pun —
+   urutannya selalu teks → logo → label → tombol → petunjuk gulir. */
+@media (max-width:860px){
+  .hero{
+    justify-content:space-evenly;
+    padding:clamp(12px, 2.4svh, 24px) 18px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  .hero h1{ font-size:clamp(38px, 12vw, 54px); margin-top:0; }
+  .hero .sub{ margin-top:clamp(8px, 1.6svh, 14px); }
+  .hero .cupzone{
+    flex:0 0 auto; width:100%; min-height:0;
+    height:clamp(118px, 21svh, 205px);
+  }
+  #heroFoot{ width:100%; }
+  .delivery-row{ margin-top:0; }
+  .delivery-btns{ width:100%; max-width:440px; margin:0 auto; }
+  .scrollhint{ margin-top:clamp(10px, 2svh, 18px); }
+  /* Fallback 2D: dipusatkan JS ke tengah .cupzone, bukan padding-top tetap */
+  #cupFallback{ align-items:center; justify-content:center; padding-top:0; }
+  #cupFallback img{ width:min(78vw, 330px); }
+}
+/* Layar pendek (<=680px tinggi): rapatkan supaya semua tetap muat satu layar */
+@media (max-width:860px) and (max-height:680px){
+  .hero h1{ font-size:clamp(34px, 11vw, 44px); }
+  .hero .cupzone{ height:clamp(100px, 20svh, 140px); }
+  .scrollhint .track{ width:21px; height:27px; }
+}
+
+/* Denah mobile: kunci kedua sisi tepat 50/50 di semua lebar HP — tanpa ini
+   min-width konten memaksa sisi kiri lebih lebar dan sisi kanan terdorong
+   keluar layar di HP sempit (terpotong ±12px di 360px) */
+@media (max-width:860px){
+  .denah-side{ flex:1 1 0; min-width:0; }
+  .denah-side .d-stage{ min-width:0; }
+}
+
     </style>
   </head>
   <body data-page="beranda">
@@ -3390,6 +3433,19 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
           var mobile = window.innerWidth < 861;
           var x = mobile ? 0 : -p * window.innerWidth * 0.24;
           var y = (mobile ? -p * 130 : -p * 20) + S.vh * 0.22;
+          if (mobile) {
+            /* Pusatkan plakat 2D tepat di tengah .cupzone pada tinggi layar
+               berapa pun — menggantikan offset tetap yang bergeser dan
+               menimpa label di HP layar tinggi */
+            var czEl = document.querySelector(".hero .cupzone");
+            if (czEl) {
+              var czR = czEl.getBoundingClientRect();
+              if (czR.height > 0) {
+                x = (czR.left + czR.width / 2) - window.innerWidth / 2;
+                y = (czR.top + czR.height / 2) - S.vh / 2 - p * 130;
+              }
+            }
+          }
           var sc = (1 - p * 0.34) * 0.85;
           var rot = Math.sin(t * 0.0006) * 3 - p * 7;
           var bob = RM ? 0 : Math.sin(t * 0.0012) * 8;
@@ -3815,6 +3871,41 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
         }
         frameCamera();
 
+        /* --- Penyelarasan plakat ke .cupzone (DOM) ---
+           Titik tengah zona logo di layar dikonversi ke koordinat dunia pada
+           bidang z=0, supaya plakat selalu tepat di tengah zona itu di semua
+           ukuran layar — bukan di posisi dunia tetap yang hanya pas pada
+           satu tinggi viewport. */
+        var cupEl = document.querySelector(".hero .cupzone");
+        var _cv = new THREE.Vector3();
+        function domCenterToWorld(el) {
+          if (!el) return null;
+          var r = el.getBoundingClientRect();
+          if (!r || r.width < 1 || r.height < 1) return null;
+          camera.updateMatrixWorld(true); /* matriks harus segar walau belum render pertama */
+          _cv.set(((r.left + r.width / 2) / window.innerWidth) * 2 - 1, -(((r.top + r.height / 2) / window.innerHeight) * 2 - 1), 0.5);
+          _cv.unproject(camera);
+          var dir = _cv.sub(camera.position).normalize();
+          var dist = -camera.position.z / dir.z;
+          return {
+            x: camera.position.x + dir.x * dist,
+            y: camera.position.y + dir.y * dist,
+            rectW: r.width, rectH: r.height
+          };
+        }
+        function worldPerPixel() {
+          var worldH = 2 * Math.abs(camera.position.z) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+          return worldH / window.innerHeight;
+        }
+        /* Skala plakat dari ukuran .cupzone di layar: tinggi plakat mengikuti
+           tinggi zona (dibatasi), lebarnya tidak melewati 80vw */
+        function cupScale(cw) {
+          var wpp = worldPerPixel();
+          var sByH = (Math.min(cw.rectH * 0.96, 218) * wpp) / 1.4;
+          var sByW = (Math.min(cw.rectW * 0.96, window.innerWidth * 0.86) * wpp) / 3.6;
+          return Math.min(sByH, sByW);
+        }
+
         var ceramic = new THREE.MeshStandardMaterial({
           color: 0xffffff, roughness: 0.32, metalness: 0.02, side: THREE.DoubleSide
         });
@@ -3848,6 +3939,17 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
         );
         logoGroup.add(plaque);
         logoGroup.position.y = window.innerWidth < 861 ? -0.16 : -1.08;
+        /* Jepret posisi awal langsung ke tengah .cupzone (mobile) supaya
+           plakat tidak meluncur masuk dari posisi lama saat halaman dibuka */
+        if (window.innerWidth < 861) {
+          var cw0 = domCenterToWorld(cupEl);
+          if (cw0) {
+            logoGroup.position.x = cw0.x;
+            logoGroup.position.y = cw0.y;
+            var s0 = cupScale(cw0);
+            logoGroup.scale.set(s0, s0, s0);
+          }
+        }
         scene.add(logoGroup);
 
         function shadowTexture() {
@@ -3907,15 +4009,36 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
             var p = easeInOut(Math.min(1, Math.max(0, S.p || 0)));
             var mobile = window.innerWidth < 861;
 
-            var targetX = mobile ? 0 : lerp(0, -2.6, p);
-            var baseY = mobile ? -0.16 : -1.08;
-            var chapterY = mobile ? 0.7 : 0.0;
-            var targetY = lerp(baseY, chapterY, p);
-            var targetS = mobile ? lerp(0.68, 0.46, p) : lerp(0.8, 0.58, p);
-            logoGroup.position.x += (targetX - logoGroup.position.x) * 0.08;
+            var targetX, targetY, targetS;
+            var cw = mobile ? domCenterToWorld(cupEl) : null;
+            if (cw) {
+              /* Mobile: plakat menempel di tengah .cupzone dan ukurannya
+                 diturunkan dari zona itu — rapi di layar 640 s/d 932+ */
+              var sBase = cupScale(cw);
+              targetX = cw.x;
+              targetY = lerp(cw.y, cw.y + 0.86, p);
+              targetS = lerp(sBase, sBase * 0.68, p);
+            } else {
+              targetX = mobile ? 0 : lerp(0, -2.6, p);
+              var baseY = mobile ? -0.16 : -1.08;
+              var chapterY = mobile ? 0.7 : 0.0;
+              targetY = lerp(baseY, chapterY, p);
+              targetS = mobile ? lerp(0.68, 0.46, p) : lerp(0.8, 0.58, p);
+            }
             var bob = RM ? 0 : Math.sin(t * 0.9) * 0.07;
-            logoGroup.position.y += (targetY + bob - logoGroup.position.y) * 0.08;
-            var cs = logoGroup.scale.x + (targetS - logoGroup.scale.x) * 0.08;
+            var cs;
+            if (firstFrame) {
+              /* Frame pertama: jepret langsung ke target — plakat tampil tepat
+                 di tengah .cupzone sejak awal di semua ukuran layar, tidak
+                 meluncur masuk dari posisi awal (terasa di perangkat lambat) */
+              logoGroup.position.x = targetX;
+              logoGroup.position.y = targetY + bob;
+              cs = targetS;
+            } else {
+              logoGroup.position.x += (targetX - logoGroup.position.x) * 0.08;
+              logoGroup.position.y += (targetY + bob - logoGroup.position.y) * 0.08;
+              cs = logoGroup.scale.x + (targetS - logoGroup.scale.x) * 0.08;
+            }
             logoGroup.scale.set(cs, cs, cs);
             /* Ayunan terbatas bolak-balik: logo selalu terbaca normal dari depan,
                tidak pernah berputar penuh / terbalik di akhir animasi */
