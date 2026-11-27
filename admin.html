@@ -123,11 +123,20 @@
       /* ---------- Bottom tab bar (mobile) ---------- */
       .tabbar{
         position:fixed; left:0; right:0; bottom:0; z-index:60;
-        display:none;
+        display:none; align-items:stretch; gap:2px;
         background:var(--paper);
         border-top:1px solid var(--line);
         box-shadow:0 -10px 28px rgba(43,24,4,.10);
-        padding:6px 6px calc(20px + env(safe-area-inset-bottom));
+        /* Tinggi DIKUNCI ringkas dan tetap di semua ukuran layar: 60px
+           (tombol 56px + padding 2px atas/bawah) + inset aman yang DIBATASI
+           maks 20px. Nilai env(safe-area-inset-bottom) utuh TIDAK dipakai:
+           sebagian alat pratinjau/emulator melaporkannya jauh lebih besar
+           dari HP asli (terukur ±88px, vs 34px di iPhone asli dan 0 di
+           desktop) sehingga bar membengkak jadi ±158px dengan ruang kosong
+           besar di bawah ikon — itulah "tab bar besar" di layar 430×932. */
+        --tab-safe:min(env(safe-area-inset-bottom, 0px), 20px);
+        height:calc(60px + var(--tab-safe));
+        padding:2px 8px calc(2px + var(--tab-safe));
       }
       .tabbar button{
         flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
@@ -227,8 +236,8 @@
       }
       .st-dots i.on{ width:26px; background:var(--accent); }
       /* ---------- Beranda: Denah split-screen ter-pin ---------- */
-      .denah-pin{ height:235vh; position:relative; }
-      @media (max-width:860px){ .denah-pin{ height:215vh; } }
+      .denah-pin{ height:205vh; position:relative; }
+      @media (max-width:860px){ .denah-pin{ height:160vh; } }
       .denah-sticky{
         position:sticky; top:0; height:100svh; overflow:hidden;
         display:flex; flex-direction:column; background:var(--dark);
@@ -263,7 +272,7 @@
         line-height:0;
       }
       .side-right .denah-card{ box-shadow:0 30px 60px rgba(43,24,4,.30), 0 0 0 1px rgba(20,18,16,.14); }
-      .denah-card img{ display:block; height:clamp(190px, 37svh, 440px); width:auto; max-width:100%; }
+      .denah-card img{ display:block; height:clamp(210px, 42svh, 480px); width:auto; max-width:100%; }
       .denah-glow{
         position:absolute; inset:0; pointer-events:none; opacity:var(--glow, 0);
         background:radial-gradient(62% 46% at 50% 56%, rgba(255,110,20,.42), rgba(199,81,0,.12) 55%, transparent 75%);
@@ -1030,11 +1039,10 @@
 html{ overflow-x:clip; }
 img, iframe, video{ max-width:100%; }
 
-/* Tab bar mobile: menempel rata di bawah, tanpa celah, aman dari safe-area */
-.tabbar{
-  padding:6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-  gap:2px;
-}
+/* Tab bar mobile: ukuran (tinggi + padding) dikunci di aturan utama .tabbar
+   di atas — 60px + inset aman terbatas maks 20px. Jangan tambahkan padding
+   berbasis env(safe-area-inset-bottom) utuh di sini: nilainya bisa dilaporkan
+   berlebihan oleh alat pratinjau dan membuat bar membengkak. */
 .tabbar button{ min-height:56px; border-radius:12px; padding:6px 2px; }
 .tabbar button.active{
   color:var(--accent-deep);
@@ -1044,14 +1052,14 @@ img, iframe, video{ max-width:100%; }
 .tabbar button.active svg{ stroke-width:2.4; }
 @media (max-width:860px){
   body{ padding-bottom:0; }
-  footer{ padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px)); }
+  footer{ padding-bottom:calc(112px + min(env(safe-area-inset-bottom, 0px), 20px)); }
   .wrap{ padding:0 16px; }
   .chapter{ padding:64px 0; }
   .page-lite .chapter{ padding:44px 0; }
   /* Pin lebih pendek di HP: animasi scrub tetap jalan, scroll tidak terasa kosong */
   .hero-pin{ height:212vh; }
   .st-pin{ height:392vh; }
-  .denah-pin{ height:208vh; }
+  .denah-pin{ height:160vh; }
   .klik{ min-height:44px; }
   .gmap-switch{ display:flex; width:100%; }
   .gmap-btn{ flex:1; padding:0 10px; }
@@ -1340,7 +1348,7 @@ img, iframe, video{ max-width:100%; }
   background:var(--paper); border-radius:24px 24px 0 0;
   border-top:1px solid var(--line);
   box-shadow:0 -18px 44px rgba(43,24,4,.25);
-  padding:10px 16px calc(18px + env(safe-area-inset-bottom));
+  padding:10px 16px calc(18px + min(env(safe-area-inset-bottom, 0px), 20px));
   transform:translateY(105%); transition:transform .42s var(--pill-ease);
   max-height:82vh; overflow-y:auto;
 }
@@ -1674,9 +1682,10 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
   .hero .cupzone{ flex:0 0 auto; height:170px; min-height:0; }
 }
 
-/* --- Denah mobile: foto selebar sisi, teks di bawah foto, tanpa ruang kosong di atas --- */
+/* --- Denah mobile: foto selebar sisi, teks di bawah foto, konten terpusat
+   vertikal mengisi sisi (tanpa celah kosong di bawah) --- */
 @media (max-width:860px){
-  .denah-side{ justify-content:flex-start; padding:20px 14px 22px; gap:11px; }
+  .denah-side{ justify-content:center; padding:20px 14px 22px; gap:13px; }
   .denah-side .d-stage{ width:100%; }
   .denah-side .d-stage[data-stage="2"], .denah-side .d-stage[data-stage="3"]{ padding:0 8px; }
   /* Teks digeser menjauhi jahitan tengah supaya tidak tertimpa medali logo */
@@ -2039,8 +2048,6 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
                   <span class="denah-addr">Melayu, Singkawang Barat, Singkawang 79111</span>
                 </span>
                 <span class="d-stage" data-stage="3">
-                  <span class="denah-hours">Setiap hari · Buka 24 jam<br />+62 895-6288-47800</span>
-                  <span class="status-pill ramai"><span class="dot red"></span> Lagi Ramai</span>
                   <button type="button" class="klik" data-denah="singkawang">Klik untuk Lihat <span aria-hidden="true">›</span></button>
                 </span>
               </div>
@@ -2057,8 +2064,6 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
                   <span class="denah-addr">Jl. D.I. Panjaitan No. B5, Pontianak 78116</span>
                 </span>
                 <span class="d-stage" data-stage="3">
-                  <span class="denah-hours">Senin–Kamis 08.00–00.00 · Jumat–Sabtu 08.00–03.00<br />Minggu 09.00–00.00 · +62 855-5953-4309</span>
-                  <span class="status-pill santai"><span class="dot green"></span> Lagi Santai</span>
                   <button type="button" class="klik" data-denah="pontianak">Klik untuk Lihat <span aria-hidden="true">›</span></button>
                 </span>
               </div>
@@ -3022,8 +3027,12 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
           cio.observe(statsEl);
         } else if (statsEl) { runCounts(); }
 
-        /* ================= Tab bar mengikuti visualViewport ================= */
-        var tabbarEl = document.getElementById("tabbar");
+        /* ================= Toast mengikuti visualViewport =================
+           Tab bar TIDAK disentuh JS sama sekali: ia murni CSS
+           (position:fixed; left:0; right:0; bottom:0 dengan tinggi terkunci),
+           jadi tidak ada logika angkat/lebar inline yang bisa membuatnya
+           melayang atau berubah ukuran. Hanya toast yang digeser mengikuti
+           visualViewport agar tidak tertutup toolbar host di HP. */
         var toastEl2 = document.getElementById("toast");
         function syncBar() {
           var gap = 0, ox = 0, vw = window.innerWidth;
@@ -3035,11 +3044,6 @@ footer ul.explore{ grid-template-columns:1fr 1fr; column-gap:22px; }
           }
           var lift = gap + (gap > 0 ? 14 : 0);
           document.documentElement.style.setProperty("--vv-gap", lift + "px");
-          /* Tab bar tetap menempel rata di bawah layar (bottom:0) — jangan
-             diangkat mengikuti visualViewport, itu yang membuatnya melayang /
-             tertutup toolbar host di HP. Hanya toast yang digeser. */
-          tabbarEl.style.left = ox + "px";
-          tabbarEl.style.width = vw + "px";
           toastEl2.style.left = (ox + vw / 2) + "px";
         }
         if (window.visualViewport) {
